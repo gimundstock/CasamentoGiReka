@@ -185,7 +185,7 @@ export const CONFIG = {
           'Queremos um casamento bem colorido e descontraído, por isso escolhemos essa paleta com muito carinho. Fique à vontade para escolher a cor que mais combina com você!',
         text_en:
           'We want a colourful, relaxed wedding, so we chose this palette with great care. Feel free to pick the colour that suits you best!',
-        palette: ['terracota', 'amarelo-ocre', 'rosa-coral', 'framboesa'],
+        palette: ['amarelo-ocre', 'rosa-coral', 'framboesa'],
         items: [] as PadrinhosAttireItem[],
         note_pt: '',
         note_en: '',
