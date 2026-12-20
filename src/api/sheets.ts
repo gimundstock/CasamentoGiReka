@@ -53,6 +53,15 @@ export async function getGuestByName(name: string): Promise<Guest | null> {
   }
 }
 
+/** The invitation at its own address (giovannaerenato.com.br/<slug>). */
+export async function getGuestBySlug(slug: string): Promise<Guest | null> {
+  try {
+    return await get<Guest>({ action: 'getGuest', slug })
+  } catch {
+    return null
+  }
+}
+
 export async function getGifts(): Promise<Gift[]> {
   const soldIds =
     BASE_URL === 'PLACEHOLDER_APPS_SCRIPT_URL'

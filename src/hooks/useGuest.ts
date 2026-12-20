@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getGuestById, getGuestByName } from '../api/sheets'
+import { getGuestById, getGuestByName, getGuestBySlug } from '../api/sheets'
 import type { Guest } from '../types'
 import { CONFIG } from '../content.config'
 
@@ -15,6 +15,21 @@ const DEMO_GUEST: Guest = {
   attendees: ['João Demo', 'Maria Demo', 'Pedro Demo'],
 }
 
+/**
+ * The invitation's own address in the page's path (/tiaitala → "tiaitala"),
+ * or null on the home page. Only one plain segment counts.
+ */
+export function slugFromPath(pathname: string): string | null {
+  const m = pathname.match(/^\/([^/.]+)\/?$/)
+  if (!m) return null
+  try {
+    const slug = decodeURIComponent(m[1]).trim()
+    return slug.length >= 3 ? slug : null
+  } catch {
+    return null
+  }
+}
+
 export type GuestState =
   | { status: 'idle' }
   | { status: 'loading' }
@@ -24,6 +39,8 @@ export type GuestState =
 
 export function useGuest() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const { i18n } = useTranslation()
   const [state, setState] = useState<GuestState>({ status: 'idle' })
   // Bumped by "not you?": an answer from the backend that was on its way
@@ -31,15 +48,20 @@ export function useGuest() {
   // when it lands, instead of logging the guest back in.
   const generation = useRef(0)
 
-  // On mount: try URL param first, then localStorage. A cached guest shows
+  // On mount: the invitation link's ?g= first, then the invitation's own
+  // address (/tiaitala), then localStorage. An address wins over the cache, so
+  // a link opened on a phone that saw another invitation shows this one. A cached guest shows
   // straight away and is then refreshed from the backend, so what comes from
   // the Sheet (e.g. whether they already replied) is never stale.
   useEffect(() => {
     const guestIdFromUrl = searchParams.get('g')
+    const slug = slugFromPath(location.pathname)
     const stored = localStorage.getItem(STORAGE_KEY)
 
     if (guestIdFromUrl) {
       loadGuestById(guestIdFromUrl)
+    } else if (slug) {
+      loadGuestBySlug(slug)
     } else if (stored) {
       try {
         const parsed = JSON.parse(stored) as Guest
@@ -71,6 +93,25 @@ export function useGuest() {
       persist(guest)
     } else {
       setState({ status: 'not_found' })
+    }
+  }
+
+  async function loadGuestBySlug(slug: string) {
+    if (CONFIG.appScriptUrl === 'PLACEHOLDER_APPS_SCRIPT_URL') {
+      loadGuestById(slug)
+      return
+    }
+    const gen = generation.current
+    setState({ status: 'loading' })
+    const guest = await getGuestBySlug(slug)
+    if (gen !== generation.current) return
+    if (guest) {
+      setState({ status: 'found', guest })
+      persist(guest)
+    } else {
+      // An address that isn't an invitation: the home page, to type the name.
+      navigate({ pathname: '/', search: location.search }, { replace: true })
+      setState({ status: 'idle' })
     }
   }
 
@@ -114,12 +155,15 @@ export function useGuest() {
 
   /**
    * "Not you?": forgets the guest for good — the cache, any answer still on
-   * its way, and the invitation link's ?g= (or a reload would log them back in).
+   * its way, and the invitation link's ?g= or address (or a reload would log
+   * them back in).
    */
   function reset() {
     generation.current++
     localStorage.removeItem(STORAGE_KEY)
-    if (searchParams.has('g')) {
+    if (slugFromPath(location.pathname)) {
+      navigate('/', { replace: true })
+    } else if (searchParams.has('g')) {
       setSearchParams(
         (params) => {
           params.delete('g')
