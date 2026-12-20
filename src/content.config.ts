@@ -97,9 +97,9 @@ export const CONFIG = {
         title_pt: 'Vida a dois',
         title_en: 'Life together',
         text_pt:
-          'Depois de apenas um ano juntos, tomamos coragem para dar dois grandes passos: morar juntos e mudar de país! De malas prontas e corações cheios de sonhos, partimos para Milão, que se tornou nosso lar e ponto de partida para aventuras, descobertas e amizades incríveis. Anos depois, seguimos para Luxemburgo, onde continuamos construindo nossa vida e descobrindo que lar é onde estamos juntos.',
+          'Depois de apenas um ano juntos, começamos a fazer planos pra tomar dois grandes passos: morar juntos e mudar de país. Um ano depois, de malas prontas e corações cheios de sonhos, partimos para Milão, que se tornou nosso lar e ponto de partida para aventuras, descobertas e amizades incríveis. Anos depois, seguimos para Luxemburgo, onde continuamos construindo nossa vida e descobrindo que lar é onde estamos juntos.',
         text_en:
-          'After just one year together, we found the courage to take two big steps: moving in together and moving abroad! Bags packed and hearts full of dreams, we left for Milan, which became our home and the starting point for adventures, discoveries and amazing friendships. Years later, we moved on to Luxembourg, where we keep building our life and learning that home is wherever we are together.',
+          'After just one year together, we started making plans to take two big steps: moving in together and moving abroad. A year later, bags packed and hearts full of dreams, we left for Milan, which became our home and the starting point for adventures, discoveries and amazing friendships. Years later, we moved on to Luxembourg, where we keep building our life and learning that home is wherever we are together.',
         photo: 'milao.jpg',
       },
       {
@@ -107,9 +107,9 @@ export const CONFIG = {
         title_pt: 'O pedido',
         title_en: 'The proposal',
         text_pt:
-          'Renato preparou o pedido durante uma viagem romântica a Maiorca, em um piquenique boho no alto de uma colina, com vista para o mar ao pôr do sol. Fingiu tirar uma foto de Giovanna olhando para o horizonte, enquanto escondia a aliança na própria mão. Quando ela se virou para conferir a foto, ele já estava de joelhos. Giovanna já desconfiava... mas isso não tornou o momento menos mágico. E, claro, ela disse sim!',
+          'Renato preparou o pedido durante uma viagem romântica a Maiorca, em um piquenique no alto de uma colina, com vista para o mar ao pôr do sol. Fingiu tirar uma foto de Giovanna olhando para o horizonte, enquanto escondia a aliança na própria mão. Quando ela se virou para conferir a foto, ele já estava de joelhos. Giovanna já desconfiava... mas isso não tornou o momento menos mágico. E, claro, ela disse sim!',
         text_en:
-          "Renato planned the proposal during a romantic trip to Mallorca: a boho picnic on a hilltop, overlooking the sea at sunset. He pretended to take a photo of Giovanna gazing at the horizon while hiding the ring in his own hand. When she turned around to check the photo, he was already on one knee. Giovanna had her suspicions… but that didn't make the moment any less magical. And, of course, she said yes!",
+          "Renato planned the proposal during a romantic trip to Mallorca: a picnic on a hilltop, overlooking the sea at sunset. He pretended to take a photo of Giovanna gazing at the horizon while hiding the ring in his own hand. When she turned around to check the photo, he was already on one knee. Giovanna had her suspicions… but that didn't make the moment any less magical. And, of course, she said yes!",
         photo: 'proposta.jpg',
       },
       {
