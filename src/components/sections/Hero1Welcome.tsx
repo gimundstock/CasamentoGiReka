@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Guest } from '../../types'
 import {
   guestName,
+  guestNameScale,
   guestPhotoSources,
   invitationOptions,
   withDefaultPhotos,
@@ -96,7 +97,9 @@ export function Hero1Welcome({ guest, onReset }: Props) {
               tamanho leva a própria entrelinha (1.8), senão o text-5xl/6xl
               volta a 1 e uma linha cai em cima da outra. */}
           <h1 className="font-display text-title relative z-10 text-4xl/[1.8] break-words sm:text-5xl/[1.8] md:text-6xl/[1.8]">
-            {guestName(guest)}
+            {/* Um convite pode pedir o nome menor (CONFIG.welcome.nameScale):
+                o span encolhe as letras e mantém a entrelinha de cada tamanho. */}
+            <span style={{ fontSize: `${guestNameScale(guest)}em` }}>{guestName(guest)}</span>
           </h1>
 
           <p className="font-sans text-title relative z-10 mt-10 text-sm tracking-[0.25em] text-balance uppercase lg:mt-36">
