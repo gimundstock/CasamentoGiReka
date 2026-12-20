@@ -14,6 +14,7 @@ import { paced, unpaced } from '../../utils/scrollPace'
 import { useReducedMotion } from '../motion/useReducedMotion'
 import { CerradoPaint } from './CerradoPaint'
 import { usePassportSnap } from './passport/usePassportSnap'
+import { smoothScrollToY } from '../../utils/smoothScroll'
 import { BrasiliaPassport } from './passport/BrasiliaPassport'
 import {
   ART_CENTER,
@@ -23,6 +24,7 @@ import {
   passportAnchorVh,
   passportVh,
   PHASE,
+  openRestAt,
   passportGeometry,
   seg,
   swapOpacities,
@@ -365,6 +367,18 @@ export function HeroBigDay({ holder, padrinho }: { holder?: string; padrinho?: b
   // Stopped part-way through opening or closing the book: carried on to the
   // nearest state it can rest in (above all, lying open, readable).
   usePassportSnap(stageRef, lockedRef, desk, !reduced, chapter)
+  // A tap on the shut passport: scrolled on to it lying open (the same
+  // mapping from the stage's timeline to the page's scroll as the snap's).
+  const openPassport = useCallback(() => {
+    const el = stageRef.current
+    if (!el) return
+    const locked = lockedRef.current
+    const real = paced(locked)
+    const span = (el.offsetHeight * real) / (100 + real)
+    const top = window.scrollY + el.getBoundingClientRect().top
+    const y = top + ((openRestAt(desk) + PASSPORT_START_VH) / locked) * span
+    smoothScrollToY(y, Math.min(1400, 500 + Math.abs(y - window.scrollY) * 0.6))
+  }, [desk])
   const compactRef = useRef<HTMLDivElement>(null)
   const compact = useCallback(
     (v: number) => {
@@ -733,6 +747,7 @@ export function HeroBigDay({ holder, padrinho }: { holder?: string; padrinho?: b
             reduced={reduced}
             holder={holder}
             chapter={chapter}
+            onOpen={openPassport}
           />
         </div>
       </div>
