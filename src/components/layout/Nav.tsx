@@ -13,7 +13,10 @@ import { smoothScrollToY } from '../../utils/smoothScroll'
 //             of the animation
 //   key     — i18n key under `nav.*`
 const sections = [
-  { observe: 'couple', anchor: 'save-the-date', key: 'saveTheDate' },
+  // Save the Date and the couple's story share one pinned scene (#couple);
+  // each lights up over its own stretch of it (HeroSaveDateCouple).
+  { observe: 'save-the-date-span', anchor: 'save-the-date', key: 'saveTheDate' },
+  { observe: 'story-span', anchor: 'story', key: 'story' },
   { observe: 'wedding', anchor: 'big-day', key: 'wedding' },
   { observe: 'city', anchor: 'passport', key: 'city' },
   { observe: 'rsvp', anchor: 'rsvp', key: 'rsvp' },
@@ -98,14 +101,15 @@ export function Nav() {
           <span className="-ml-[0.15em]">{CONFIG.couple.groom[0]}</span>
         </button>
 
-        <div className="hidden md:flex items-center gap-10">
+        {/* Six links side by side need about 860px; narrower, the menu button. */}
+        <div className="hidden min-[880px]:flex items-center gap-8 xl:gap-10">
           {sections.map((s) => {
             const isActive = activeSection === s.observe
             return (
               <button
                 key={s.observe}
                 onClick={() => scrollTo(s.anchor, s.observe)}
-                className={`font-sans text-[0.65rem] tracking-[0.35em] uppercase transition-colors ${
+                className={`font-sans text-[0.65rem] tracking-[0.35em] whitespace-nowrap uppercase transition-colors ${
                   isActive ? 'text-title' : 'text-title/60 hover:text-title'
                 }`}
               >
@@ -116,7 +120,7 @@ export function Nav() {
           <LanguageToggle />
         </div>
 
-        <div className="flex items-center gap-4 md:hidden">
+        <div className="flex items-center gap-4 min-[880px]:hidden">
           <LanguageToggle />
           <button
             onClick={() => setMenuOpen((o) => !o)}
@@ -144,7 +148,7 @@ export function Nav() {
       </div>
 
       {menuOpen && (
-        <div className="bg-peach border-t border-forest-deep/15 md:hidden">
+        <div className="bg-peach border-t border-forest-deep/15 min-[880px]:hidden">
           <div className="flex flex-col gap-1 px-6 py-5">
             {sections.map((s) => {
               const isActive = activeSection === s.observe
