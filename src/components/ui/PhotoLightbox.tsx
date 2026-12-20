@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
-  src: string
-  alt: string
+  /** The dialog's name, for screen readers. */
+  label: string
   onClose: () => void
+  /** What is shown, fitted to the screen (a photo, a story card…). */
+  children: ReactNode
 }
 
 /** How far the photo can be zoomed in (1 = fits the screen). */
@@ -22,14 +24,37 @@ interface View {
 
 const FIT: View = { scale: 1, x: 0, y: 0 }
 
+/** A carousel photo over the whole screen, fitted whole (see ZoomLightbox). */
+export function PhotoLightbox({
+  src,
+  alt,
+  onClose,
+}: {
+  src: string
+  alt: string
+  onClose: () => void
+}) {
+  return (
+    <ZoomLightbox label={alt} onClose={onClose}>
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        referrerPolicy="no-referrer"
+        className="max-h-[calc(100svh-2rem)] max-w-full object-contain shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:max-h-[calc(100svh-5rem)]"
+      />
+    </ZoomLightbox>
+  )
+}
+
 /**
- * A carousel photo over the whole screen, fitted whole, with a close
+ * Something over the whole screen, on a dark backdrop, with a close
  * button. Pinch (two fingers, or the trackpad's pinch) zooms in and out,
  * one finger or the mouse moves the photo around once it's zoomed, and a
  * double tap zooms in or back. Esc, the button or a tap on the dark
  * backdrop closes it.
  */
-export function PhotoLightbox({ src, alt, onClose }: Props) {
+export function ZoomLightbox({ label, onClose, children }: Props) {
   const { t } = useTranslation()
   const [view, setViewState] = useState<View>(FIT)
   const viewRef = useRef(view)
@@ -41,6 +66,7 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
   // double tap's zoom is animated.
   const [touching, setTouching] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
 
   // Pointers on the photo right now, and where the gesture started.
@@ -50,18 +76,30 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
   const lastTap = useRef(0)
 
   /** Keeps the zoom within bounds and the photo from leaving the screen. */
+  // It moves until its edges reach the screen's, and no further; something
+  // taller than the screen (a long story card) can be moved along even
+  // before any zoom.
   const clamp = (v: View): View => {
     const scale = Math.min(MAX_SCALE, Math.max(1, v.scale))
-    if (scale === 1) return FIT
     const el = stage.current
-    const maxX = el ? (el.clientWidth * (scale - 1)) / 2 : Infinity
-    const maxY = el ? (el.clientHeight * (scale - 1)) / 2 : Infinity
+    const box = content.current
+    if (!el || !box) return { ...FIT, scale }
+    const maxX = Math.max(0, (box.offsetWidth * scale - el.clientWidth) / 2 + 16)
+    const maxY = Math.max(0, (box.offsetHeight * scale - el.clientHeight) / 2 + 16)
     return {
       scale,
       x: Math.min(maxX, Math.max(-maxX, v.x)),
       y: Math.min(maxY, Math.max(-maxY, v.y)),
     }
   }
+
+  /** Fitted to the screen; something taller than it starts at its top. */
+  const fit = () => clamp({ scale: 1, x: 0, y: Infinity })
+
+  useEffect(() => {
+    setView(fit())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   /** Zooms to `scale` keeping the point (cx, cy), relative to the screen's centre, still. */
   const zoomAt = (from: View, scale: number, cx: number, cy: number): View => {
@@ -97,7 +135,7 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
       const v = viewRef.current
       if (e.ctrlKey) {
         setView(zoomAt(v, v.scale * Math.exp(-e.deltaY / 100), e.clientX - c.x, e.clientY - c.y))
-      } else if (v.scale > 1) {
+      } else {
         setView(clamp({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }))
       }
     }
@@ -158,7 +196,7 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
       const dx = pts[0].x - g.mid.x
       const dy = pts[0].y - g.mid.y
       if (Math.hypot(dx, dy) > 6) moved.current = true
-      if (g.view.scale > 1) setView(clamp({ ...g.view, x: g.view.x + dx, y: g.view.y + dy }))
+      setView(clamp({ ...g.view, x: g.view.x + dx, y: g.view.y + dy }))
     }
   }
 
@@ -174,7 +212,7 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
       lastTap.current = 0
       const c = centre()
       const v = viewRef.current
-      setView(v.scale > 1 ? FIT : zoomAt(v, DOUBLE_TAP_SCALE, e.clientX - c.x, e.clientY - c.y))
+      setView(v.scale > 1 ? fit() : zoomAt(v, DOUBLE_TAP_SCALE, e.clientX - c.x, e.clientY - c.y))
     } else {
       lastTap.current = now
     }
@@ -192,7 +230,7 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={alt}
+      aria-label={label}
       className="fixed inset-0 z-[200] bg-black/90"
       // A tap on the dark around the photo closes it (only when not zoomed:
       // zoomed, the photo fills the screen and taps belong to it).
@@ -215,17 +253,16 @@ export function PhotoLightbox({ src, alt, onClose }: Props) {
           if (e.target === e.currentTarget && !zoomed && !moved.current) onClose()
         }}
       >
-        <img
-          src={src}
-          alt={alt}
-          draggable={false}
-          referrerPolicy="no-referrer"
-          className="max-h-full max-w-full object-contain shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+        <div
+          ref={content}
+          className="flex max-w-full shrink-0 items-center justify-center"
           style={{
             transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
             transition: touching ? 'none' : 'transform 0.25s ease-out',
           }}
-        />
+        >
+          {children}
+        </div>
       </div>
       <button
         ref={closeBtn}
