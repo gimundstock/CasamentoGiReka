@@ -101,8 +101,8 @@ export function Nav() {
           <span className="-ml-[0.15em]">{CONFIG.couple.groom[0]}</span>
         </button>
 
-        {/* Six links side by side need about 1000px; narrower, the menu button. */}
-        <div className="hidden lg:flex items-center gap-8 xl:gap-10">
+        {/* Six links side by side need about 860px; narrower, the menu button. */}
+        <div className="hidden min-[880px]:flex items-center gap-8 xl:gap-10">
           {sections.map((s) => {
             const isActive = activeSection === s.observe
             return (
@@ -120,7 +120,7 @@ export function Nav() {
           <LanguageToggle />
         </div>
 
-        <div className="flex items-center gap-4 lg:hidden">
+        <div className="flex items-center gap-4 min-[880px]:hidden">
           <LanguageToggle />
           <button
             onClick={() => setMenuOpen((o) => !o)}
@@ -148,7 +148,7 @@ export function Nav() {
       </div>
 
       {menuOpen && (
-        <div className="bg-peach border-t border-forest-deep/15 lg:hidden">
+        <div className="bg-peach border-t border-forest-deep/15 min-[880px]:hidden">
           <div className="flex flex-col gap-1 px-6 py-5">
             {sections.map((s) => {
               const isActive = activeSection === s.observe
