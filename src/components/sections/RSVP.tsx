@@ -12,7 +12,7 @@ import {
 } from 'framer-motion'
 import { submitRSVP } from '../../api/sheets'
 import type { Guest, RSVPAttendee } from '../../types'
-import { guestName } from '../../utils/guest'
+import { invitationCardName } from '../../utils/guest'
 import { CONFIG } from '../../content.config'
 import { paced } from '../../utils/scrollPace'
 import { useReducedMotion } from '../motion/useReducedMotion'
@@ -680,6 +680,7 @@ const CTA =
 function InvitationFront({ guest, lang, wide }: { guest: Guest; lang: Lang; wide: boolean }) {
   const { t } = useTranslation()
   const date = lang === 'pt' ? CONFIG.wedding.dateText_pt : CONFIG.wedding.dateText_en
+  const cardName = invitationCardName(guest)
   const deadline =
     lang === 'pt' ? CONFIG.wedding.rsvpDeadlineText_pt : CONFIG.wedding.rsvpDeadlineText_en
 
@@ -725,9 +726,15 @@ function InvitationFront({ guest, lang, wide }: { guest: Guest; lang: Lang; wide
       </h2>
       <p className="font-serif italic text-[1.05rem] md:text-xl mt-8">{t('rsvp.inviteRequest')}</p>
       {/* Guests' names in Jost, here and on the reply side: as the site
-          greets them (displayName, else the invitation's name). */}
+          greets them (displayName, else the invitation's name), or as
+          CONFIG.invitationCard puts them on this card, with its note. */}
       <p className="font-sans text-base md:text-xl tracking-[0.18em] md:tracking-[0.25em] uppercase leading-normal mt-3 text-forest-deep">
-        {guestName(guest)}
+        {cardName.name}
+        {cardName.note && (
+          <span className="font-serif ml-[0.5em] text-[0.95em] tracking-normal normal-case italic whitespace-nowrap">
+            ({cardName.note})
+          </span>
+        )}
       </p>
       <p className="font-serif italic text-[1.05rem] md:text-xl mt-2">
         {t('rsvp.inviteCelebrate')}
