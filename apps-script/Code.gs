@@ -165,6 +165,7 @@ function doGet(e) {
     if (action === 'getGuest') return jsonResponse(handleGetGuest(e.parameter));
     if (action === 'getSoldCotas') return jsonResponse(handleGetSoldCotas());
     if (action === 'photoManifest') return jsonResponse(handlePhotoManifest(e.parameter));
+    if (action === 'guestLinks') return jsonResponse(handleGuestLinks(e.parameter));
     return jsonResponse({ error: 'Unknown action' });
   } catch (err) {
     // The details go to the log, not to whoever asked.
@@ -229,6 +230,20 @@ function nameKey(str) {
     .join('|');
 }
 
+/**
+ * An invitation's name as its own web address: lower case, no accents, only
+ * letters and digits ("Tia Itala" → "tiaitala", "Luana & Léo" → "luanaleo").
+ */
+function slugKey(str) {
+  return normalize(str == null ? '' : str).replace(/[^a-z0-9]+/g, '');
+}
+
+/** The addresses an invitation answers to: its groupName's and its displayName's. */
+function guestSlugs(row) {
+  var slugs = [slugKey(row.groupName), slugKey(row.displayName)];
+  return slugs.filter(function(s, i) { return s.length >= 3 && slugs.indexOf(s) === i; });
+}
+
 function collectSoldCotaIds() {
   var orders = sheetToObjects(getSheet('Orders'));
   var sold = {};
@@ -264,6 +279,15 @@ function handleGetGuest(params) {
     // Only the invitation's name (the group's), never one of its people's.
     var byGroup = rows.find(function(r) { return nameKey(r.groupName) === needle; });
     return byGroup ? formatGuest(byGroup) : null;
+  }
+
+  // By the invitation's own address (giovannaerenato.com.br/tiaitala): the
+  // groupName or displayName with only its letters and digits, exact.
+  if (params.slug) {
+    var slug = slugKey(params.slug);
+    if (slug.length < 3) return null;
+    var bySlug = rows.find(function(r) { return guestSlugs(r).indexOf(slug) !== -1; });
+    return bySlug ? formatGuest(bySlug) : null;
   }
 
   return null;
@@ -397,6 +421,21 @@ function handlePhotoManifest(params) {
     imagesIn(folders.next()).forEach(function(img) { ids.push(img.id); });
   }
   return { ids: ids };
+}
+
+/**
+ * Every invitation's address, for the deploy to give each its own page (so a
+ * shared link answers 200 and shows its preview). Lists every invitation at
+ * once, so it needs PHOTO_SYNC_TOKEN like photoManifest.
+ */
+function handleGuestLinks(params) {
+  var token = requiredProperty('PHOTO_SYNC_TOKEN');
+  if (!params || !sameSecret(params.token, token)) return { error: 'Forbidden' };
+  var slugs = [];
+  sheetToObjects(getSheet('Guests')).forEach(function(r) {
+    guestSlugs(r).forEach(function(s) { if (slugs.indexOf(s) === -1) slugs.push(s); });
+  });
+  return { slugs: slugs };
 }
 
 function formatGuest(row) {

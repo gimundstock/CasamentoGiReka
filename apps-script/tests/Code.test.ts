@@ -200,6 +200,37 @@ describe('handleGetGuest', () => {
     expect(app.handleGetGuest({ id: 'r01' })).toMatchObject({ guestId: 'r01', photos: [] })
   })
 
+  it("looks up by the invitation's address: letters and digits of its name", () => {
+    const { app } = createSandbox({
+      guests: [
+        [...GUESTS_HEADER, 'displayName'],
+        ['t01', 'Tia Itala', 'pt', 'Tia Itala', false, ''],
+        ['l01', 'Luana e Léo', 'pt', 'Luana, Leonardo', false, 'Luana & Léo'],
+      ],
+    })
+    expect(app.handleGetGuest({ slug: 'tiaitala' })?.guestId).toBe('t01')
+    expect(app.handleGetGuest({ slug: 'TiaItala' })?.guestId).toBe('t01')
+    expect(app.handleGetGuest({ slug: 'luanaeleo' })?.guestId).toBe('l01')
+    expect(app.handleGetGuest({ slug: 'luanaleo' })?.guestId).toBe('l01')
+    expect(app.handleGetGuest({ slug: 'tia' })).toBeNull()
+    expect(app.handleGetGuest({ slug: 'ti' })).toBeNull()
+  })
+
+  it('guestLinks: every address, only with the token', () => {
+    const { app } = createSandbox({
+      guests: [
+        [...GUESTS_HEADER, 'displayName'],
+        ['t01', 'Tia Itala', 'pt', 'Tia Itala', false, ''],
+        ['l01', 'Luana e Léo', 'pt', 'Luana, Leonardo', false, 'Luana & Léo'],
+      ],
+      properties: { SHEET_ID: 's', COUPLE_EMAILS: 'a@x.com', PHOTO_SYNC_TOKEN: 'segredo' },
+    })
+    expect(app.handleGuestLinks({ token: 'segredo' })).toEqual({
+      slugs: ['tiaitala', 'luanaeleo', 'luanaleo'],
+    })
+    expect(app.handleGuestLinks({ token: 'errado' })).toEqual({ error: 'Forbidden' })
+  })
+
   it('returns null for unknown id', () => {
     const { app } = createSandbox({ guests: baseGuests })
     expect(app.handleGetGuest({ id: 'nope' })).toBeNull()

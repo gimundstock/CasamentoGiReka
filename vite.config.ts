@@ -1,3 +1,5 @@
+import { copyFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -45,7 +47,24 @@ function securityMeta(): Plugin {
   }
 }
 
+/**
+ * Each invitation has its own address (giovannaerenato.com.br/tiaitala). The
+ * deploy gives every invitation it knows its own copy of the page
+ * (scripts/guest-pages.mjs); for one added since, GitHub Pages serves
+ * 404.html, which is the same page, so the address still opens it.
+ */
+function spaFallback(): Plugin {
+  return {
+    name: 'spa-fallback',
+    apply: 'build',
+    async writeBundle(options) {
+      const dir = options.dir ?? 'dist'
+      await copyFile(join(dir, 'index.html'), join(dir, '404.html'))
+    },
+  }
+}
+
 export default defineConfig(() => ({
-  plugins: [react(), securityMeta()],
+  plugins: [react(), securityMeta(), spaFallback()],
   base: '/',
 }))

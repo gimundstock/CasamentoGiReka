@@ -47,6 +47,12 @@ jobs:
           VITE_APPSCRIPT_URL: ${{ secrets.VITE_APPSCRIPT_URL }}
           PHOTO_SYNC_TOKEN: ${{ secrets.PHOTO_SYNC_TOKEN }}
 
+      - name: A page for each invitation's address
+        run: node scripts/guest-pages.mjs dist
+        env:
+          VITE_APPSCRIPT_URL: ${{ secrets.VITE_APPSCRIPT_URL }}
+          PHOTO_SYNC_TOKEN: ${{ secrets.PHOTO_SYNC_TOKEN }}
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
