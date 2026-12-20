@@ -371,9 +371,13 @@ export function HeroSaveDateCouple() {
             {/* z-10: as flores caem por trás do texto, nunca por cima da data ou
                 da contagem. */}
             <div className="relative z-10 flex h-full flex-col items-center justify-center gap-14 px-6 pt-16 text-center md:gap-20">
+              {/* "Save the Date" em inglês, "Salve a Data" em português (o mesmo
+                  texto do link da nav). O espaço antes de "Date" é mais curto
+                  porque o "e" da Amsterdam já sai bem para a direita. */}
               <FlipLetters
-                text="Save the Date"
-                spaceClassNames={['', '-ml-[0.3em]']}
+                key={i18n.language}
+                text={t('nav.saveTheDate')}
+                spaceClassNames={i18n.language === 'en' ? ['', '-ml-[0.3em]'] : undefined}
                 scrollProgress={titleProgress}
                 scrollStart={TITLE_SPAN[0]}
                 scrollEnd={TITLE_SPAN[1]}
