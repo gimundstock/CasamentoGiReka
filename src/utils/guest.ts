@@ -6,9 +6,9 @@ export function guestName(guest: Guest): string {
   return guest.displayName || guest.groupName
 }
 
-/** The names on the invitation card: CONFIG.invitationCard's, else guestName. */
-export function invitationCardName(guest: Guest): { name: string; note?: string } {
-  return CONFIG.invitationCard.names[guest.groupName] ?? { name: guestName(guest) }
+/** The names on the invitation card, one line each: CONFIG.invitationCard's, else guestName. */
+export function invitationCardName(guest: Guest): { lines: string[]; note?: string } {
+  return CONFIG.invitationCard.names[guest.groupName] ?? { lines: [guestName(guest)] }
 }
 
 /**

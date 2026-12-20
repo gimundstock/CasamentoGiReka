@@ -154,13 +154,13 @@ export const CONFIG = {
 
   // ── Invitation card ──────────────────────────────────────
   // The names on one invitation's card (the RSVP's "Com muito carinho,
-  // convidamos …"), by its groupName, in place of the usual greeting name;
-  // `note`, if any, follows them in italics. Only the card: the rest of the
+  // convidamos …"), by its groupName, in place of the usual greeting name,
+  // one line each; `note`, if any, goes under them in italics. Only the card: the rest of the
   // site still greets them as the Sheet says.
   invitationCard: {
     names: {
-      'Tia Itala': { name: 'Tia Itala e Tio Bira', note: 'in memoriam' },
-    } as Record<string, { name: string; note?: string }>,
+      'Tia Itala': { lines: ['Tia Itala', '&', 'Tio Bira'], note: 'in memoriam' },
+    } as Record<string, { lines: string[]; note?: string }>,
   },
 
   // ── RSVP Dinner Menu Options ─────────────────────────────
