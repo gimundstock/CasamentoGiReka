@@ -1,7 +1,8 @@
 {
   "nav": {
-    "saveTheDate": "Save the Date",
-    "wedding": "The Wedding",
+    "saveTheDate": "Date",
+    "story": "Story",
+    "wedding": "Wedding",
     "city": "Brasília",
     "rsvp": "RSVP",
     "gifts": "Gifts"
@@ -32,6 +33,7 @@
     "notYou": "Not you? Enter a different name"
   },
   "couple": {
+    "saveTheDate": "Save the Date",
     "ourStory": "Our Story"
   },
   "wedding": {

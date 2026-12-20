@@ -89,6 +89,15 @@ const REAL_VH = [
   SCROLL_VH,
 ]
 const OLD_AT = [0, HEADING_AT, CASCADE_AT, SPIN_END, 1]
+// Where the Nav's "História" link lands (real vh into the stage): the first
+// milestone in full view, its photo and caption level with the flower's
+// centre, a quarter turn into the orbit (OrbitingStory turns at the
+// flower's rate, or faster if the milestones wouldn't fit before SPIN_END).
+const STORY_ORBIT_RATE = Math.max(
+  SPIN_DEG / (SPIN_END - GROW_END),
+  (180 * (CONFIG.story?.milestones.length ?? 1)) / (SPIN_END - CASCADE_AT)
+)
+const STORY_ANCHOR_VH = REAL_VH[2] + (90 / STORY_ORBIT_RATE / (SPIN_END - CASCADE_AT)) * STORY_VH
 // The pinned scroll as scrolled (see SCROLL_PACE): the timeline above, in less.
 const PIN_VH = paced(SCROLL_VH)
 
@@ -355,6 +364,26 @@ export function HeroSaveDateCouple() {
           className="pointer-events-none absolute h-px w-px"
           style={{ top: `${paced(176)}vh` }}
         />
+        {/* The Nav's "História" link lands here. */}
+        <div
+          id="story"
+          className="pointer-events-none absolute h-px w-px"
+          style={{ top: `${paced(STORY_ANCHOR_VH)}vh` }}
+        />
+        {/* The stretches the Nav lights up as "Salve a Data" (until the story
+            heading comes in) and as "História" (the heading and the photos). */}
+        <div
+          id="save-the-date-span"
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0"
+          style={{ height: `${paced(REAL_VH[1])}vh` }}
+        />
+        <div
+          id="story-span"
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0"
+          style={{ top: `${paced(REAL_VH[1])}vh`, height: `${paced(REAL_VH[3] - REAL_VH[1])}vh` }}
+        />
         <div className="sticky top-0 h-screen overflow-hidden">
           {/* ── z-0  Save-the-date layer (falling flowers + text)
                     Wrapped as one motion.div so opacity fades the whole
@@ -371,12 +400,11 @@ export function HeroSaveDateCouple() {
             {/* z-10: as flores caem por trás do texto, nunca por cima da data ou
                 da contagem. */}
             <div className="relative z-10 flex h-full flex-col items-center justify-center gap-14 px-6 pt-16 text-center md:gap-20">
-              {/* "Save the Date" em inglês, "Salve a Data" em português (o mesmo
-                  texto do link da nav). O espaço antes de "Date" é mais curto
+              {/* "Save the Date" em inglês, "Salve a Data" em português. O espaço antes de "Date" é mais curto
                   porque o "e" da Amsterdam já sai bem para a direita. */}
               <FlipLetters
                 key={i18n.language}
-                text={t('nav.saveTheDate')}
+                text={t('couple.saveTheDate')}
                 spaceClassNames={i18n.language === 'en' ? ['', '-ml-[0.3em]'] : undefined}
                 scrollProgress={titleProgress}
                 scrollStart={TITLE_SPAN[0]}

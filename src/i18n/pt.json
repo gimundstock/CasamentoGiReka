@@ -1,7 +1,8 @@
 {
   "nav": {
-    "saveTheDate": "Salve a Data",
-    "wedding": "O Casamento",
+    "saveTheDate": "Data",
+    "story": "História",
+    "wedding": "Casamento",
     "city": "Brasília",
     "rsvp": "Confirmação",
     "gifts": "Presentes"
@@ -36,6 +37,7 @@
     "notYou": "Não é você? Digitar outro nome"
   },
   "couple": {
+    "saveTheDate": "Salve a Data",
     "ourStory": "Nossa História"
   },
   "wedding": {
