@@ -152,6 +152,17 @@ export const CONFIG = {
     nameScale: { 'Nestor e Margith': 0.9 } as Record<string, number>,
   },
 
+  // ── Invitation card ──────────────────────────────────────
+  // The names on one invitation's card (the RSVP's "Com muito carinho,
+  // convidamos …"), by its groupName, in place of the usual greeting name,
+  // one line each; `note`, if any, goes under them in italics. Only the card: the rest of the
+  // site still greets them as the Sheet says.
+  invitationCard: {
+    names: {
+      'Tia Itala': { lines: ['Tia Itala', '&', 'Tio Bira'], note: 'in memoriam' },
+    } as Record<string, { lines: string[]; note?: string }>,
+  },
+
   // ── RSVP Dinner Menu Options ─────────────────────────────
   menuOptions: [
     { id: 'carne', pt: 'Carne', en: 'Meat' },

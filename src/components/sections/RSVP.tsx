@@ -12,7 +12,7 @@ import {
 } from 'framer-motion'
 import { submitRSVP } from '../../api/sheets'
 import type { Guest, RSVPAttendee } from '../../types'
-import { guestName } from '../../utils/guest'
+import { invitationCardName } from '../../utils/guest'
 import { CONFIG } from '../../content.config'
 import { paced } from '../../utils/scrollPace'
 import { useReducedMotion } from '../motion/useReducedMotion'
@@ -680,6 +680,10 @@ const CTA =
 function InvitationFront({ guest, lang, wide }: { guest: Guest; lang: Lang; wide: boolean }) {
   const { t } = useTranslation()
   const date = lang === 'pt' ? CONFIG.wedding.dateText_pt : CONFIG.wedding.dateText_en
+  const cardName = invitationCardName(guest)
+  // Names over several lines push the deadline down onto the flowers, so
+  // they sit closer and the deadline doesn't drop its extra bit.
+  const tall = cardName.lines.length > 1 || !!cardName.note
   const deadline =
     lang === 'pt' ? CONFIG.wedding.rsvpDeadlineText_pt : CONFIG.wedding.rsvpDeadlineText_en
 
@@ -725,9 +729,23 @@ function InvitationFront({ guest, lang, wide }: { guest: Guest; lang: Lang; wide
       </h2>
       <p className="font-serif italic text-[1.05rem] md:text-xl mt-8">{t('rsvp.inviteRequest')}</p>
       {/* Guests' names in Jost, here and on the reply side: as the site
-          greets them (displayName, else the invitation's name). */}
-      <p className="font-sans text-base md:text-xl tracking-[0.18em] md:tracking-[0.25em] uppercase leading-normal mt-3 text-forest-deep">
-        {guestName(guest)}
+          greets them (displayName, else the invitation's name), or as
+          CONFIG.invitationCard puts them on this card, with its note. */}
+      <p
+        className={`font-sans text-base md:text-xl tracking-[0.18em] md:tracking-[0.25em] uppercase mt-3 text-forest-deep ${
+          tall ? 'leading-[1.3]' : 'leading-normal'
+        }`}
+      >
+        {cardName.lines.map((line, i) => (
+          <span key={i} className="block">
+            {line}
+          </span>
+        ))}
+        {cardName.note && (
+          <span className="font-serif block text-[0.95em] tracking-normal normal-case italic">
+            ({cardName.note})
+          </span>
+        )}
       </p>
       <p className="font-serif italic text-[1.05rem] md:text-xl mt-2">
         {t('rsvp.inviteCelebrate')}
@@ -735,7 +753,11 @@ function InvitationFront({ guest, lang, wide }: { guest: Guest; lang: Lang; wide
 
       {/* A little lower than the lines above it would put it. */}
       {/* It lies on the watercolour's blue: on a phone, darker and heavier to read there. */}
-      <p className="font-serif italic font-semibold md:font-normal text-[0.92rem] md:text-lg text-title md:text-title/70 mt-6 relative top-5 md:top-6">
+      <p
+        className={`font-serif italic font-semibold md:font-normal text-[0.92rem] md:text-lg text-title md:text-title/70 relative ${
+          tall ? 'mt-4 top-1' : 'mt-6 top-5 md:top-6'
+        }`}
+      >
         {t('rsvp.replyBy', { date: deadline })}
       </p>
     </div>
