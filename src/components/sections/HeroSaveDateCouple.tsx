@@ -89,6 +89,9 @@ const REAL_VH = [
   SCROLL_VH,
 ]
 const OLD_AT = [0, HEADING_AT, CASCADE_AT, SPIN_END, 1]
+// Where the Nav's "História" link lands (real vh into the stage): the
+// "Nossa História" heading whole, just before the first photo rises.
+const STORY_ANCHOR_VH = REAL_VH[2] - 12
 // The pinned scroll as scrolled (see SCROLL_PACE): the timeline above, in less.
 const PIN_VH = paced(SCROLL_VH)
 
@@ -354,6 +357,26 @@ export function HeroSaveDateCouple() {
           id="save-the-date"
           className="pointer-events-none absolute h-px w-px"
           style={{ top: `${paced(176)}vh` }}
+        />
+        {/* The Nav's "História" link lands here. */}
+        <div
+          id="story"
+          className="pointer-events-none absolute h-px w-px"
+          style={{ top: `${paced(STORY_ANCHOR_VH)}vh` }}
+        />
+        {/* The stretches the Nav lights up as "Salve a Data" (until the story
+            heading comes in) and as "História" (the heading and the photos). */}
+        <div
+          id="save-the-date-span"
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0"
+          style={{ height: `${paced(REAL_VH[1])}vh` }}
+        />
+        <div
+          id="story-span"
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0"
+          style={{ top: `${paced(REAL_VH[1])}vh`, height: `${paced(REAL_VH[3] - REAL_VH[1])}vh` }}
         />
         <div className="sticky top-0 h-screen overflow-hidden">
           {/* ── z-0  Save-the-date layer (falling flowers + text)
