@@ -1,4 +1,5 @@
 import type { Guest } from '../types'
+import { CONFIG } from '../content.config'
 
 /** The name the site greets a guest by: displayName, else the invitation's. */
 export function guestName(guest: Guest): string {
@@ -57,14 +58,23 @@ export function withDefaultPhotos<T>(guestPhotos: T[], defaults: readonly T[]): 
  * Where to show each of the guest's photos from. The deploy copies every
  * guest photo from Drive into the site as guest-photos/<driveFileId>.jpg
  * (scripts/sync-guest-photos.mjs), so that copy comes first; the Drive URL
- * is the fallback for a photo added since the last deploy.
+ * is the fallback for a photo added since the last deploy. A photo listed
+ * in CONFIG.welcome.wholePhotos is shown whole (`fit: 'contain'`).
  */
 export function guestPhotoSources(
   guest: Guest,
-  base: string
-): { src: string; fallbackSrc?: string }[] {
+  base: string,
+  wholePhotos: readonly string[] = CONFIG.welcome.wholePhotos
+): { src: string; fallbackSrc?: string; fit?: 'contain' }[] {
   return (guest.photos ?? []).map((url) => {
     const id = url.match(/googleusercontent\.com\/d\/([^=/?#]+)/)?.[1]
-    return id ? { src: `${base}guest-photos/${id}.jpg`, fallbackSrc: url } : { src: url }
+    if (!id) return { src: url }
+    const source = { src: `${base}guest-photos/${id}.jpg`, fallbackSrc: url }
+    return wholePhotos.includes(id) ? { ...source, fit: 'contain' as const } : source
   })
+}
+
+/** How big the greeting is for this invitation (CONFIG.welcome.nameScale; 1 = usual). */
+export function guestNameScale(guest: Guest): number {
+  return CONFIG.welcome.nameScale[guest.groupName] ?? 1
 }

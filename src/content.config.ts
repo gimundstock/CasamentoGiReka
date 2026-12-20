@@ -137,6 +137,15 @@ export const CONFIG = {
   // In public/photos/.
   welcome: {
     defaultPhotos: ['hero-2.jpg', 'hero-3.jpg', 'hero-4.jpg', 'hero-5.jpg'],
+    // Guest photos (by Drive file ID) shown whole in the polaroid instead of
+    // cropped to fill it: for a wide group photo whose edges matter.
+    wholePhotos: [
+      '1CbUQ2HtK-kTHahXloNTIb4rvxxBZvj2I', // Nestor e Margith: the bar
+      '1gxYloPVMh6x4pamcY8KMdi-9js2U-Ytl', // Katia e Sofia: the same photo
+    ] as string[],
+    // The greeting's size for one invitation, by its groupName (the Sheet's
+    // column), as a fraction of the usual: for a name that looks too big.
+    nameScale: { 'Nestor e Margith': 0.9 } as Record<string, number>,
   },
 
   // ── RSVP Dinner Menu Options ─────────────────────────────

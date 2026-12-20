@@ -11,6 +11,8 @@ export interface CarouselPhoto {
   fallbackSrc?: string
   /** Onde o recorte 4:5 fica na foto (CSS object-position); padrão: centro. */
   position?: string
+  /** 'contain': a foto inteira dentro da polaroide, sem recorte (sobra papel branco). */
+  fit?: 'contain'
 }
 
 interface Props {
@@ -240,7 +242,9 @@ export function PhotoCarousel({ photos, intervalMs = 7000 }: Props) {
                         : photo.src
                   }
                   alt=""
-                  className="aspect-[4/5] w-full rounded-[1px] object-cover"
+                  className={`aspect-[4/5] w-full rounded-[1px] ${
+                    photo.fit === 'contain' ? 'object-contain' : 'object-cover'
+                  }`}
                   style={photo.position ? { objectPosition: photo.position } : undefined}
                   onError={() => onPhotoError(photo, retries[photo.src] ?? 0)}
                   // As fotos dos convidados vêm do Drive, que recusa a imagem

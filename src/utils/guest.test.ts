@@ -25,6 +25,13 @@ describe('guestPhotoSources', () => {
     ])
     expect(guestPhotoSources(guest(), '/')).toEqual([])
   })
+
+  it('a photo listed as whole is shown uncropped', () => {
+    const drive = 'https://lh3.googleusercontent.com/d/1AbC-d_9=w1600'
+    expect(guestPhotoSources(guest([drive]), '/', ['1AbC-d_9'])).toEqual([
+      { src: '/guest-photos/1AbC-d_9.jpg', fallbackSrc: drive, fit: 'contain' },
+    ])
+  })
 })
 
 describe('invitationOptions', () => {
