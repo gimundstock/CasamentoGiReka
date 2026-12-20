@@ -143,6 +143,9 @@ export const CONFIG = {
       '1CbUQ2HtK-kTHahXloNTIb4rvxxBZvj2I', // Nestor e Margith: the bar
       '1gxYloPVMh6x4pamcY8KMdi-9js2U-Ytl', // Katia e Sofia: the same photo
       '1STs-0MiZTWxCsUnzo2-aIsA4Mdw3JsE_', // Luana e Léo: at the table
+      '1SSxizwDqqx-T8f19lQVq2e3QXy6iWTE9', // Tia Itala: against the orange wall
+      '14KauXCcx3dDgebY8SxMhAYLbUHEZ-h9E', // Tia Itala: the card table
+      '1Uew0oNrRgfLMZS5I8OoEksgAV7acqieS', // Tia Itala: the long table
     ] as string[],
     // The greeting's size for one invitation, by its groupName (the Sheet's
     // column), as a fraction of the usual: for a name that looks too big.
