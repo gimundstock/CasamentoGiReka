@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, type MotionValue } from 'framer-motion'
+import { ZoomLightbox } from '../ui/PhotoLightbox'
 
 export interface OrbitItem {
   imageSrc: string
@@ -62,6 +63,13 @@ export function OrbitingStory({
   const [itemWidth, setItemWidth] = useState(358)
   const [textWidth, setTextWidth] = useState(358)
   const [vw, setVw] = useState(() => window.innerWidth)
+  // The screen the orbit is laid out for. Kept as it was while the page is
+  // pinch-zoomed: on a phone the zoom changes innerWidth/innerHeight, and the
+  // orbit, re-laid out for a few hundred pixels, fell apart under the fingers.
+  const screen = useRef({ W: window.innerWidth, H: window.innerHeight })
+  // The milestone open full screen (a tap or a pinch on it), and which piece.
+  const [reading, setReading] = useState<{ item: OrbitItem; piece: 'image' | 'text' } | null>(null)
+  const closeReading = useCallback(() => setReading(null), [])
   const phone = vw < 768
   const imageRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
@@ -78,8 +86,7 @@ export function OrbitingStory({
 
   const update = useCallback(
     (v: number) => {
-      const W = window.innerWidth
-      const H = window.innerHeight
+      const { W, H } = screen.current
       const theta = (v - scrollStart) * rate
       if (N === 0 || theta <= 0 || theta >= totalDeg) {
         opacity.set(0)
@@ -136,6 +143,8 @@ export function OrbitingStory({
 
   useEffect(() => {
     function onResize() {
+      if ((window.visualViewport?.scale ?? 1) > 1.01) return
+      screen.current = { W: window.innerWidth, H: window.innerHeight }
       const box = boxRef.current
       if (box) centre.current = { x: box.clientWidth / 2, y: box.clientHeight / 2 }
       setItemWidth(Math.min(358, window.innerWidth * 0.36))
@@ -150,6 +159,7 @@ export function OrbitingStory({
 
   if (N === 0) return null
   const item = items[index]
+  const open = (piece: 'image' | 'text') => () => setReading({ item, piece })
 
   return (
     <motion.div ref={boxRef} className="pointer-events-none absolute inset-0" style={{ opacity }}>
@@ -160,35 +170,57 @@ export function OrbitingStory({
         className="absolute top-1/2 left-1/2"
         style={{ x: imageX, y: imageY, rotate: imageRotate, willChange: 'transform' }}
       >
-        {phone ? (
-          <div ref={imageRef} className="-translate-x-1/2 -translate-y-1/2">
-            <PhonePiece item={item} width={vw - 32} />
-          </div>
-        ) : (
-          <div
-            ref={imageRef}
-            className="-translate-x-1/2 -translate-y-1/2"
-            style={{ width: itemWidth }}
-          >
-            <Polaroid item={item} />
-          </div>
-        )}
+        <OpensOnTapOrPinch onOpen={open('image')} label={item.title}>
+          {phone ? (
+            <div ref={imageRef} className="-translate-x-1/2 -translate-y-1/2">
+              <PhonePiece item={item} width={vw - 32} />
+            </div>
+          ) : (
+            <div
+              ref={imageRef}
+              className="-translate-x-1/2 -translate-y-1/2"
+              style={{ width: itemWidth }}
+            >
+              <Polaroid item={item} />
+            </div>
+          )}
+        </OpensOnTapOrPinch>
       </motion.div>
       {!phone && (
         <motion.div
           className="absolute top-1/2 left-1/2"
           style={{ x: textX, y: textY, willChange: 'transform' }}
         >
-          <div
-            ref={textRef}
-            className="-translate-x-1/2 -translate-y-1/2"
-            style={{ width: textWidth }}
-          >
-            <StoryCard className="px-9 pt-8 pb-9 text-center">
-              <StoryWords item={item} />
-            </StoryCard>
-          </div>
+          <OpensOnTapOrPinch onOpen={open('text')} label={item.title}>
+            <div
+              ref={textRef}
+              className="-translate-x-1/2 -translate-y-1/2"
+              style={{ width: textWidth }}
+            >
+              <StoryCard className="px-9 pt-8 pb-9 text-center">
+                <StoryWords item={item} />
+              </StoryCard>
+            </div>
+          </OpensOnTapOrPinch>
         </motion.div>
+      )}
+      {reading && (
+        <ZoomLightbox label={reading.item.title} onClose={closeReading}>
+          {phone ? (
+            <PhonePiece item={reading.item} width={Math.min(vw - 32, 440)} large />
+          ) : reading.piece === 'image' ? (
+            <div style={{ width: 'min(90vw, calc((100svh - 8rem) * 0.72))' }}>
+              <Polaroid item={reading.item} />
+            </div>
+          ) : (
+            <StoryCard
+              className="px-10 pt-9 pb-10 text-center"
+              style={{ width: 'min(600px, 90vw)' }}
+            >
+              <StoryWords item={reading.item} large />
+            </StoryCard>
+          )}
+        </ZoomLightbox>
       )}
       {/* Preload every photo so the swap off-screen never shows a blank frame. */}
       <div className="hidden">
@@ -197,6 +229,63 @@ export function OrbitingStory({
         ))}
       </div>
     </motion.div>
+  )
+}
+
+/**
+ * A story piece that opens full screen on a tap or a pinch. The page's own
+ * pinch is off over it (touch-action: pan-y keeps the scroll): pinching the
+ * page re-laid out the whole scene, so a pinch here opens the piece instead,
+ * where the fingers zoom it alone. A scroll that starts on it stays a scroll.
+ */
+function OpensOnTapOrPinch({
+  onOpen,
+  label,
+  children,
+}: {
+  onOpen: () => void
+  label: string
+  children: ReactNode
+}) {
+  const down = useRef(new Map<number, { x: number; y: number; t: number }>())
+  const moved = useRef(false)
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      className="pointer-events-auto cursor-zoom-in focus:outline-none"
+      style={{ touchAction: 'pan-y' }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen()
+        }
+      }}
+      onPointerDown={(e) => {
+        if (down.current.size === 0) moved.current = false
+        down.current.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() })
+        if (down.current.size >= 2) {
+          down.current.clear()
+          onOpen()
+        }
+      }}
+      onPointerMove={(e) => {
+        const start = down.current.get(e.pointerId)
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) moved.current = true
+      }}
+      onPointerUp={(e) => {
+        const start = down.current.get(e.pointerId)
+        down.current.delete(e.pointerId)
+        if (start && !moved.current && Date.now() - start.t < 500 && e.button === 0) onOpen()
+      }}
+      onPointerCancel={(e) => {
+        down.current.delete(e.pointerId)
+        moved.current = true
+      }}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -227,16 +316,29 @@ function Polaroid({ item, className = '' }: { item: OrbitItem; className?: strin
  * A milestone's words: the year as a small label, the title in script, the
  * text in full ink: the year and title centred, the text left-aligned.
  */
-function StoryWords({ item }: { item: OrbitItem }) {
+function StoryWords({ item, large = false }: { item: OrbitItem; large?: boolean }) {
+  // `large`: open full screen, for reading (a size up before any zoom).
   return (
     <>
-      <p className="font-sans text-amber-deep text-[0.8rem] tracking-[0.4em] uppercase md:text-[0.85rem]">
+      <p
+        className={`font-sans text-amber-deep tracking-[0.4em] uppercase ${
+          large ? 'text-[0.9rem]' : 'text-[0.8rem] md:text-[0.85rem]'
+        }`}
+      >
         {item.year}
       </p>
-      <h3 className="font-display text-title mt-5 pb-1 text-[1.5rem] leading-[1.35] md:text-[1.8rem]">
+      <h3
+        className={`font-display text-title mt-5 pb-1 leading-[1.35] ${
+          large ? 'text-[2rem]' : 'text-[1.5rem] md:text-[1.8rem]'
+        }`}
+      >
         {item.title}
       </h3>
-      <p className="font-serif text-title mt-4 text-left text-[0.95rem] leading-relaxed whitespace-pre-line md:mt-5 md:text-[1.0625rem]">
+      <p
+        className={`font-serif text-title mt-4 text-left leading-relaxed whitespace-pre-line md:mt-5 ${
+          large ? 'text-[1.15rem]' : 'text-[0.95rem] md:text-[1.0625rem]'
+        }`}
+      >
         {item.text}
       </p>
     </>
@@ -248,10 +350,19 @@ function StoryWords({ item }: { item: OrbitItem }) {
  * (All but opaque, with no blur of what is behind it: the card travels over
  * the turning flower, and Safari blurred the flower anew at every step.)
  */
-function StoryCard({ className = '', children }: { className?: string; children: ReactNode }) {
+function StoryCard({
+  className = '',
+  style,
+  children,
+}: {
+  className?: string
+  style?: React.CSSProperties
+  children: ReactNode
+}) {
   return (
     <div
       className={`rounded-[3px] bg-peach-light/95 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.35)] ${className}`}
+      style={style}
     >
       {children}
     </div>
@@ -259,14 +370,22 @@ function StoryCard({ className = '', children }: { className?: string; children:
 }
 
 /** On a phone: the polaroid set on top of the caption card, as one piece. */
-function PhonePiece({ item, width }: { item: OrbitItem; width: number }) {
+function PhonePiece({
+  item,
+  width,
+  large = false,
+}: {
+  item: OrbitItem
+  width: number
+  large?: boolean
+}) {
   return (
     <div style={{ width }}>
       <div className="relative z-10 mx-auto -mb-12 -rotate-3" style={{ width: width * 0.5 }}>
         <Polaroid item={item} />
       </div>
       <StoryCard className="px-6 pt-16 pb-7 text-center">
-        <StoryWords item={item} />
+        <StoryWords item={item} large={large} />
       </StoryCard>
     </div>
   )
