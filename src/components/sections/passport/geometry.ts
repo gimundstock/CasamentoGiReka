@@ -394,6 +394,16 @@ export function passportTime(v: number, desk: boolean) {
   return v < DESK.hold[1] ? DESK.hold[0] : v - DESK_HOLD
 }
 
+/**
+ * Where a tap on the shut cover takes the scroll (as `at` in
+ * BrasiliaPassport, before the desk's hold is taken out): the book lying
+ * open, in the middle of its readable stretch, as the snap leaves it.
+ */
+export function openRestAt(desk: boolean) {
+  const aim = (PHASE.open[1] + (desk ? DESK.close[0] : PASSPORT_VH)) / 2
+  return desk ? aim + DESK_HOLD : aim
+}
+
 // ── Snap ─────────────────────────────────────────────────────────────────
 //
 // The book can only be read lying fully open, and scroll (a trackpad's

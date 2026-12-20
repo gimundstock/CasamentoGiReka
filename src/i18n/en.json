@@ -68,6 +68,7 @@
       "bookLabel": "Passport to Brasília — city guide",
       "tabsLabel": "Guide chapters",
       "hintOpen": "Scroll to open the passport",
+      "open": "Open the passport",
       "cornerClick": "click to turn",
       "cornerTouch": "tap to turn",
       "hintScroll": "Scroll to continue",

@@ -96,6 +96,7 @@ export function BrasiliaPassport({
   reduced,
   holder,
   chapter = false,
+  onOpen,
 }: {
   progress: MotionValue<number>
   g: PassportGeometry | null
@@ -104,6 +105,8 @@ export function BrasiliaPassport({
   holder?: string
   /** A padrinho's: their manual comes after it, on the desk (CHAPTER). */
   chapter?: Chapter
+  /** A tap on the shut cover: scroll on to the book lying open. */
+  onOpen?: () => void
 }) {
   const { t, i18n } = useTranslation()
   const lang: Lang = i18n.language === 'en' ? 'en' : 'pt'
@@ -162,6 +165,9 @@ export function BrasiliaPassport({
 
   // ── Click navigation ───────────────────────────────────────────────────
   const [opened, setOpened] = useState(false)
+  // Lying shut, its cover finished: a tap opens it (guests tap a closed
+  // book, they don't think to scroll).
+  const [shut, setShut] = useState(false)
   const [cur, setCur] = useState(0)
   // Where the book is going: `cur` as soon as a turn starts (the tabs move
   // with the leaf, not after it lands).
@@ -561,7 +567,11 @@ export function BrasiliaPassport({
   )
   // Scrolled back up (or on, past the book): it closes on the page it was
   // open at, and opens again on it.
-  useMotionValueEvent(progress, 'change', (v) => setOpened(update(v) ?? false))
+  useMotionValueEvent(progress, 'change', (v) => {
+    setOpened(update(v) ?? false)
+    const pv = passportTime(v, desk)
+    setShut(pv >= PHASE.title[1] - 5 && pv < PHASE.open[0] + 5)
+  })
   // After every render too: re-mounted parts start hidden until styled.
   useLayoutEffect(() => {
     update(progress.get())
@@ -1052,6 +1062,17 @@ export function BrasiliaPassport({
               )}
             </div>
           </div>
+
+          {/* Over the shut cover: a tap opens the book. */}
+          {shut && onOpen && !reduced && (
+            <button
+              type="button"
+              aria-label={t('city.passport.open')}
+              onClick={onOpen}
+              className="pointer-events-auto absolute cursor-pointer bg-transparent"
+              style={box(g.coverBox)}
+            />
+          )}
         </div>
       </div>
 
