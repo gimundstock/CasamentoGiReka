@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { useReducedMotion } from '../motion/useReducedMotion'
+import { PhotoLightbox } from './PhotoLightbox'
 
 export interface CarouselPhoto {
   src: string
@@ -58,6 +59,9 @@ export function PhotoCarousel({ photos, intervalMs = 7000 }: Props) {
   const [paused, setPaused] = useState(false)
   const [broken, setBroken] = useState<Set<string>>(new Set())
   const reduced = useReducedMotion()
+  // A foto aberta em tela cheia (um toque numa polaroide, não um arrasto).
+  const [aberta, setAberta] = useState<{ src: string; alt: string } | null>(null)
+  const fecharFoto = useCallback(() => setAberta(null), [])
 
   // Fotos que falharam ao carregar saem da pilha — uma 404 não pode virar
   // uma moldura branca vazia.
@@ -101,12 +105,12 @@ export function PhotoCarousel({ photos, intervalMs = 7000 }: Props) {
 
   const timer = useRef<number | null>(null)
   useEffect(() => {
-    if (reduced || paused || count < 2) return
+    if (reduced || paused || aberta || count < 2) return
     timer.current = window.setTimeout(() => setPos((p) => p + 1), intervalMs)
     return () => {
       if (timer.current) window.clearTimeout(timer.current)
     }
-  }, [pos, paused, reduced, count, intervalMs])
+  }, [pos, paused, aberta, reduced, count, intervalMs])
 
   // Um arrasto que acabou de passar a foto não pode virar também um clique
   // na foto que estava debaixo do dedo.
@@ -185,9 +189,16 @@ export function PhotoCarousel({ photos, intervalMs = 7000 }: Props) {
                     arrastou.current = false
                     return
                   }
+                  // Um toque traz a polaroide para a frente e a abre em tela
+                  // cheia, na versão que está carregada (a cópia ou o Drive).
                   andar(d)
+                  setAberta({
+                    src:
+                      fellBack.has(photo.src) && photo.fallbackSrc ? photo.fallbackSrc : photo.src,
+                    alt: photo.alt,
+                  })
                 }}
-                className="focus-visible:ring-cta absolute cursor-pointer rounded-[3px] bg-white p-3 pb-16 focus:outline-none focus-visible:ring-2"
+                className="focus-visible:ring-cta absolute cursor-zoom-in rounded-[3px] bg-white p-3 pb-16 focus:outline-none focus-visible:ring-2"
                 style={{
                   // A largura respeita a caixa nos dois sentidos:
                   // - na largura, a pilha inteira (as duas vizinhas de cada
@@ -262,6 +273,8 @@ export function PhotoCarousel({ photos, intervalMs = 7000 }: Props) {
           })}
         </AnimatePresence>
       </motion.div>
+
+      {aberta && <PhotoLightbox src={aberta.src} alt={aberta.alt} onClose={fecharFoto} />}
 
       {/* Marcadores, logo abaixo da pilha. Com muitas fotos, só uma janela
           de MAX_DOTS pontos em volta da ativa aparece; os das pontas ficam
