@@ -525,6 +525,19 @@ export const CONFIG = {
         url: 'https://www.google.com/maps/search/?api=1&query=Libanus+Bras%C3%ADlia',
       },
       {
+        name: 'The Plant',
+        cuisine_pt: 'Comida natural',
+        cuisine_en: 'Healthy food',
+        description_pt:
+          'Uma boa opção para pessoas vegetarianas: comida natural, com pratos vegetarianos e veganos no cardápio. Também tem carnes e peixes, para agradar a mesa toda.',
+        description_en:
+          'A good option for vegetarians: fresh, healthy food, with vegetarian and vegan dishes on the menu. It also serves meat and fish, so there is something for the whole table.',
+        priceRange: 'R$ 50–100',
+        priceRange_en: '~€8–17',
+        address: '109 Norte e 103 Sul',
+        url: 'https://www.google.com/maps/search/?api=1&query=The+Plant+Asa+Norte+e+Asa+Sul+Bras%C3%ADlia',
+      },
+      {
         name: 'Ricco Burger',
         cuisine_pt: 'Hamburguer artesanal',
         cuisine_en: 'Artisan burgers',
