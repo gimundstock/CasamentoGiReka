@@ -577,6 +577,19 @@ export const CONFIG = {
         url: 'https://www.google.com/maps/search/?api=1&query=Pizzaria+Dom+Bosco+Bras%C3%ADlia',
       },
       {
+        name: 'Loma',
+        cuisine_pt: 'Café, padaria e restaurante',
+        cuisine_en: 'Café, bakery & restaurant',
+        description_pt:
+          'Tem de tudo, do café ao almoço e à janta, e fica aberto até tarde. Tudo é uma delícia! A Giovanna recomenda a banoffee e a fonduta de camarão com tomate seco e espinafre.',
+        description_en:
+          'It has everything from coffee to lunch and dinner, and stays open late. It is all delicious! Giovanna recommends the banoffee and the shrimp fonduta (a creamy cheese sauce) with sun-dried tomato and spinach.',
+        priceRange: 'R$ 40–80',
+        priceRange_en: '~€7–13',
+        address: '303 Norte e 216 Sul',
+        url: 'https://www.google.com/maps/search/?api=1&query=LOMA+Asa+Norte+e+Asa+Sul+Bras%C3%ADlia',
+      },
+      {
         name: 'Café e um Chêro',
         cuisine_pt: 'Café',
         cuisine_en: 'Café',
